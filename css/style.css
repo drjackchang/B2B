@@ -459,3 +459,6 @@ h3 + .list,.lead + .list{margin-top:.5em}
 /* 第 10 頁：直式影片 */
 #kim-case .video video{aspect-ratio:101/180}
 @media (min-width:640px) and (orientation:landscape){#kim-case .case{grid-template-columns:auto minmax(0,1fr);gap:calc(var(--sv)*9);padding-left:calc(var(--sv)*8)}#kim-case .video.portrait{width:calc(var(--sv)*39)}}
+/* 真實案例 */
+.incident .src{margin-top:.8rem}
+@media (min-width:640px) and (orientation:landscape){.incident{grid-template-columns:1.45fr 1fr;gap:3rem}.incident .ask{gap:1.5rem}.incident .ask li{grid-template-columns:3.4rem minmax(0,1fr);gap:1.2rem}.incident .ask i{height:3.4rem;font-size:2rem}}
