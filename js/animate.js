@@ -32,7 +32,8 @@ const BEAT = {
   lift: t => lift((t % 3.8) / 3.8),
   jerk: t => { const u = (t % 2.6) / 2.6; return u < .22 ? ease(u / .22) : u < .4 ? 1 : u < .8 ? 1 - ease((u - .4) / .4) : 0; }
 };
-const file = src => (window.ART_DATA && window.ART_DATA[src]) || src;   /* 單檔預覽版會把圖層內嵌在 ART_DATA */
+const ART_V = 3;   /* 換過 img/rig 的圖層就加 1 */
+const file = src => (window.ART_DATA && window.ART_DATA[src]) || src + '?v=' + ART_V;   /* 單檔預覽版會把圖層內嵌在 ART_DATA */
 const load = src => { const i = new Image(); i.src = file(src); return i.decode().then(() => i); };
 const btn = document.getElementById('motion');
 

@@ -152,7 +152,7 @@ figcaption b{display:block;text-wrap:balance;font-size:1.12em;font-weight:900}
 #count{min-width:3.6em;text-align:center}
 main{padding-bottom:4rem}
 
-@media (min-width:820px){
+@media (min-width:640px) and (orientation:landscape){
   /* 翻頁鈕收進頂列，不蓋到內容 */
   .bar{padding-right:224px}
   .pager{top:6px;bottom:auto;right:clamp(1rem,2vw,2rem);background:#04352b;z-index:11}
@@ -181,7 +181,7 @@ main{padding-bottom:4rem}
   .safe ol{display:flex;flex-wrap:wrap;gap:.2em 2.2rem}
 }
 /* 橫式畫面：每段剛好一頁（16:9 投影片比例），所有尺寸跟著螢幕等比縮放 */
-@media (min-width:820px) and (orientation:landscape){
+@media (min-width:640px) and (orientation:landscape){
   html{font-size:min(1.1111vw,1.975svh)}
   :root{--bar:max(3.5rem,40px);--h2:3.1rem}
   body{font-size:1.25rem}
@@ -213,7 +213,7 @@ main{padding-bottom:4rem}
   .hero{width:min(100vw,calc((100svh - var(--bar))*1.7787));margin-left:auto;overflow:visible}
   .hero::before{content:"";position:absolute;right:calc(100% - 1px);top:0;bottom:0;width:100vw;background:url(../img/hero-edge.webp) right top/auto 100% repeat-x}
 }
-@media (max-width:819px){
+@media (max-width:639px),(orientation:portrait){
   .art.tall{max-height:58vh;width:auto;margin-inline:auto}
   .art-left .art{order:1}
   .menu-btn{display:block}
@@ -230,3 +230,4 @@ main{padding-bottom:4rem}
 @media (max-width:480px){.tools h3{font-size:1em}.tools p{font-size:.95em}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.bar,.pager{display:none}.s{min-height:0;break-inside:avoid}}
+@media (min-width:640px) and (max-width:819px) and (orientation:landscape){.chapters{display:none}}
