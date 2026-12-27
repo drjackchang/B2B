@@ -168,6 +168,39 @@ main{padding-bottom:4rem}
   .safe{display:flex;gap:2.5rem;align-items:baseline}
   .safe ol{display:flex;flex-wrap:wrap;gap:.2em 2.2rem}
 }
+/* 橫式畫面：每段剛好一頁（16:9 投影片比例），所有尺寸跟著螢幕等比縮放 */
+@media (min-width:820px) and (orientation:landscape){
+  html{font-size:min(1.1111vw,1.975svh)}
+  :root{--bar:max(3.5rem,40px);--h2:3.1rem}
+  body{font-size:1.25rem}
+  main{padding-bottom:0;overflow-x:clip}
+  .wrap{width:min(100% - 4rem,77.5rem)}
+  .bar{padding:0 max(14rem,190px) 0 3rem}
+  .bar-title{font-size:max(1.0625rem,12px)}
+  .chapters{font-size:max(.95rem,11px);gap:max(1.6rem,9px)}
+  .pager{top:calc((var(--bar) - max(2.75rem,34px))/2);right:2rem;font-size:max(.9rem,11px)}
+  .pager button{width:max(2.75rem,34px);height:max(2.75rem,34px)}
+  .pager svg{width:max(1.375rem,16px)}
+  .s{padding-block:1.6rem;min-height:calc(100svh - var(--bar))}
+  .xl{font-size:3.6rem}.xxl{font-size:5rem}
+  .src{font-size:.875rem;margin-top:1.1rem}
+  .take{font-size:1.9rem;margin-top:1.1rem}
+  .term{font-size:3.2rem}
+  .funnel li{font-size:2.1rem}.funnel li:nth-child(5){font-size:1.45rem}
+  .split{gap:4.5rem}
+  .art.tall{max-height:74svh}
+  .map{max-width:min(100%,calc(57svh * 2.05))}
+  .pair .art{height:40svh}
+  .pair{gap:4rem}
+  .tools{gap:1.3rem 2.5rem}.tools :is(img,canvas){max-height:23svh}
+  .three{gap:2rem 2.2rem}
+  .pic{max-height:58svh;object-fit:cover}
+  #erector h2{font-size:2.7rem;margin-bottom:.4em}
+  #erector .sum{margin:.3em 0 .8em}
+  .safe{margin-top:1.6rem;padding:1rem 1.6rem}
+  .hero{width:min(100vw,calc((100svh - var(--bar))*1.7787));margin-left:auto;overflow:visible}
+  .hero::before{content:"";position:absolute;right:calc(100% - 1px);top:0;bottom:0;width:100vw;background:url(../img/hero-edge.webp) 0 0/100% 100%}
+}
 @media (max-width:819px){
   .art.tall{max-height:58vh;width:auto;margin-inline:auto}
   .art-left .art{order:1}
