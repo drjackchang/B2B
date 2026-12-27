@@ -199,7 +199,7 @@ main{padding-bottom:4rem}
   #erector .sum{margin:.3em 0 .8em}
   .safe{margin-top:1.6rem;padding:1rem 1.6rem}
   .hero{width:min(100vw,calc((100svh - var(--bar))*1.7787));margin-left:auto;overflow:visible}
-  .hero::before{content:"";position:absolute;right:calc(100% - 1px);top:0;bottom:0;width:100vw;background:url(../img/hero-edge.webp) 0 0/100% 100%}
+  .hero::before{content:"";position:absolute;right:calc(100% - 1px);top:0;bottom:0;width:100vw;background:url(../img/hero-edge.webp) right top/auto 100% repeat-x}
 }
 @media (max-width:819px){
   .art.tall{max-height:58vh;width:auto;margin-inline:auto}
