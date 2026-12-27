@@ -20,7 +20,7 @@ const VIDEOS = {
   "proprioception": "",  //  7 我以為背很直，怎麼還是彎了？
   "kim":            "",  //  8 各行各業都喊累，怎麼評估工作負荷？
   "kim-tools":      "",  //  9 一次救護出勤，會用到哪幾種 KIM 工具？
-  "kim-case":       "",  // 10 KIM-BM 實例：兩名消防員在狹窄樓梯搬運患者
+  "kim-case":       { url: "videos/kim-case.mp4", ratio: "101/180" },  // 10 KIM-BM 實例：兩名消防員在狹窄樓梯搬運患者
   "controls":       "",  // 11 救護職安課程加強了，2 小時就夠嗎？
   "principles":     "",  // 12 預防肌肉骨骼傷害的三大原則
   "team-lift":      "",  // 13 徒手搬抬是最後手段

@@ -456,3 +456,6 @@ h3 + .list,.lead + .list{margin-top:.5em}
 @media (min-width:640px) and (orientation:landscape){.scene.pose{grid-template-columns:1.12fr 1.1fr}.scene .loop{max-height:calc(var(--sv)*60)}.scene .moves img{height:auto;max-height:calc(var(--sv)*24);margin-bottom:.3rem}}
 .scene:not(.free) :is(.loop,.moves img){box-shadow:0 0 0 1px var(--line)}
 @media (max-width:639px),(orientation:portrait){.pose .loop{width:auto;max-width:100%;max-height:48svh}}
+/* 第 10 頁：直式影片 */
+#kim-case .video video{aspect-ratio:101/180}
+@media (min-width:640px) and (orientation:landscape){#kim-case .case{grid-template-columns:auto minmax(0,1fr);gap:calc(var(--sv)*9);padding-left:calc(var(--sv)*8)}#kim-case .video.portrait{width:calc(var(--sv)*39)}}
