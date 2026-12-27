@@ -159,30 +159,32 @@ main{padding-bottom:4rem}
   .pager :focus-visible{outline-color:#fff}
   h2{margin-bottom:.55em}
   .src{margin-top:1.4em}
-  .s{padding-block:clamp(1.25rem,3.6svh,4rem);min-height:calc(100svh - var(--bar));display:flex;flex-direction:column;justify-content:center}
+  .s{padding-block:clamp(1.25rem,calc(var(--sv)*3.6),4rem);min-height:calc(100svh - var(--bar));display:flex;flex-direction:column;justify-content:center}
   .art-right{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
   .art-left{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
   .split.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .split.art-left,.split.even{align-items:center}
-  .art.tall{max-height:76svh;width:auto;justify-self:end;align-self:end}
+  .art.tall{max-height:calc(var(--sv)*76);width:auto;justify-self:end;align-self:end}
   .art-left .art.tall{justify-self:center;align-self:center}
-  .map{max-width:min(100%,calc(66svh * 2.05));margin-inline:auto}
-  .pair .art{height:min(430px,42svh)}
+  .map{max-width:min(100%,calc(calc(var(--sv)*66) * 2.05));margin-inline:auto}
+  .pair .art{height:min(430px,calc(var(--sv)*42))}
   .kim-intro{grid-template-columns:auto 1fr;align-items:center}
   .tools,.three{grid-template-columns:repeat(3,1fr)}
-  .tools :is(img,canvas){max-height:25svh}
-  .three :is(img,canvas){max-height:46svh}
-  #principles .three :is(img,canvas){height:54svh;max-height:none;aspect-ratio:auto;object-fit:contain;object-position:left}
-  #controls .pic{max-height:62svh;object-fit:cover;object-position:top}
-  .results .pic{max-height:27svh;object-fit:cover;object-position:top}
+  .tools :is(img,canvas){max-height:calc(var(--sv)*25)}
+  .three :is(img,canvas){max-height:calc(var(--sv)*46)}
+  #principles .three :is(img,canvas){height:calc(var(--sv)*54);max-height:none;aspect-ratio:auto;object-fit:contain;object-position:left}
+  #controls .pic{max-height:calc(var(--sv)*62);object-fit:cover;object-position:top}
+  .results .pic{max-height:calc(var(--sv)*27);object-fit:cover;object-position:top}
   .results p{line-height:1.5}
-  .grid4{grid-template-columns:1fr 1fr;width:min(100%,calc(66svh * 2));margin-inline:auto}
+  .grid4{grid-template-columns:1fr 1fr;width:min(100%,calc(calc(var(--sv)*66) * 2));margin-inline:auto}
   .safe{display:flex;gap:2.5rem;align-items:baseline}
   .safe ol{display:flex;flex-wrap:wrap;gap:.2em 2.2rem}
 }
 /* 橫式畫面：每段剛好一頁（16:9 投影片比例），所有尺寸跟著螢幕等比縮放 */
 @media (min-width:640px) and (orientation:landscape){
-  html{font-size:min(1.1111vw,1.975svh)}
+  /* --sv = 16:9 畫面高度的 1%，螢幕偏方或偏寬都等比縮放 */
+  :root{--sv:min(1svh,.5625vw)}
+  html{font-size:calc(var(--sv)*1.975)}
   :root{--bar:max(3.5rem,40px);--h2:3.1rem}
   body{font-size:1.25rem}
   main{padding-bottom:0;overflow-x:clip}
@@ -200,13 +202,13 @@ main{padding-bottom:4rem}
   .term{font-size:3.2rem}
   .funnel li{font-size:2.1rem}.funnel li:nth-child(5){font-size:1.45rem}
   .split{gap:4.5rem}
-  .art.tall{max-height:74svh}
-  .map{max-width:min(100%,calc(57svh * 2.05))}
-  .pair .art{height:40svh}
+  .art.tall{max-height:calc(var(--sv)*74)}
+  .map{max-width:min(100%,calc(calc(var(--sv)*57) * 2.05))}
+  .pair .art{height:calc(var(--sv)*40)}
   .pair{gap:4rem}
-  .tools{gap:1.3rem 2.5rem}.tools :is(img,canvas){max-height:23svh}
+  .tools{gap:1.3rem 2.5rem}.tools :is(img,canvas){max-height:calc(var(--sv)*23)}
   .three{gap:2rem 2.2rem}
-  .pic{max-height:58svh;object-fit:cover}
+  .pic{max-height:calc(var(--sv)*58);object-fit:cover}
   #erector h2{font-size:2.7rem;margin-bottom:.4em}
   #erector .sum{margin:.3em 0 .8em}
   .safe{margin-top:1.6rem;padding:1rem 1.6rem}
@@ -237,7 +239,19 @@ main{padding-bottom:4rem}
 .fs .i-exit{display:inline}.fs .i-enter{display:none}
 html.fs{--bar:max(2.9rem,42px);scroll-padding-top:0}
 .fs .bar,.fs .skip{display:none}
-.fs main{padding-bottom:var(--bar)}
+/* 一次只顯示一頁 */
+html.fs,.fs body{overflow:hidden;height:100%}
+.fs main{position:fixed;inset:0 0 var(--bar);padding:0;display:flex;flex-direction:column;overflow:clip;background:#fff;touch-action:pan-y}
+:where(.fs) main > :where(:not(#results-slot)),:where(.fs #results-slot) > *{display:none}
+.fs #results-slot{display:contents}
+.fs main .s:not(.on),.fs main .hero:not(.on){display:none}
+.fs main .s.on{display:flex;flex-direction:column;flex:1 1 0;min-height:0;border:0;overflow-y:auto;justify-content:safe center;overscroll-behavior:contain}
+.fs main .hero.on{display:block;margin-top:auto;flex:none}
+.fs .s.on > .wrap{flex:none}
+.fs .s.on:not(.vid) > .wrap[data-video],.fs .s.on.vid > .wrap:not([data-video]){display:none}
+.fs .s.vid > .wrap[data-video]{margin-top:0}
+.fs .s.vid .video:not(.portrait){width:min(100%,calc((100svh - var(--bar) - 5rem)*1.7778))}
+.fs .s.vid .video.portrait{width:min(100%,calc((100svh - var(--bar) - 5rem)*.5625))}
 .fs .brand{display:flex;align-items:center;gap:.7em;position:fixed;left:0;right:0;bottom:0;z-index:9;height:var(--bar);padding-left:max(1rem,env(safe-area-inset-left));background:var(--green);color:#fff;font-size:max(1.1rem,13px);font-weight:700;white-space:nowrap}
 .brand img{height:calc(var(--bar) - 8px);width:auto}
 .fs .pager :focus-visible{outline-offset:-4px}

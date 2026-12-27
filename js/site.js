@@ -74,6 +74,7 @@
     if (!items.length && (showSlots || 'always' in box.dataset))
       box.append(note(showSlots ? `影片位置："${key}"` : '影片準備中'));
     box.classList.toggle('has-video', box.childElementCount > 0);
+    if (key === 'intro' && items.length) { box.dataset.stop = ''; }
   });
 
   /* 逐段瀏覽：按鈕、方向鍵、簡報筆（PageUp / PageDown） */
@@ -89,10 +90,41 @@
     stops.forEach((s, i) => { if (s.getBoundingClientRect().top <= offset() + 8) n = i; });
     return n;
   };
+  const root = document.documentElement;
   const go = i => stops[Math.max(0, Math.min(stops.length - 1, i))].scrollIntoView();
+
+  /* 全螢幕：一次一頁。段落下方有影片時，影片自成一頁 */
+  const pages = stops.flatMap(sec => sec.querySelector(':scope > .wrap.has-video')
+    ? [{ sec }, { sec, video: true }] : [{ sec }]);
+  let page = -1;
+  const paged = () => root.classList.contains('fs');
+  function show(i) {
+    i = Math.max(0, Math.min(pages.length - 1, i));
+    if (i === page) return;
+    if (page >= 0) {
+      const { sec } = pages[page];
+      sec.querySelectorAll('video').forEach(v => v.pause());
+      sec.querySelectorAll('iframe').forEach(f => { f.src = f.src; });   /* 離開該頁時停止播放 */
+      sec.classList.remove('on', 'vid');
+    }
+    page = i;
+    const { sec, video } = pages[i];
+    sec.classList.add('on');
+    sec.classList.toggle('vid', !!video);
+    sec.scrollTop = 0;
+    update();
+  }
+  const step = d => paged() ? show(page + d) : go(current() + d);
   const links = [...document.querySelectorAll('.chapters a')];
   const starts = links.map(a => stops.findIndex(s => '#' + s.id === a.hash));
   function update() {
+    if (paged()) {
+      if (page < 0) return;
+      count.textContent = `${page + 1} / ${pages.length}`;
+      prev.disabled = page === 0;
+      next.disabled = page === pages.length - 1;
+      return;
+    }
     const i = current();
     count.textContent = `${i + 1} / ${stops.length}`;
     prev.disabled = i === 0;
@@ -108,34 +140,74 @@
     requestAnimationFrame(() => { ticking = false; update(); });
   }, { passive: true });
   addEventListener('resize', update);
-  prev.onclick = () => go(current() - 1);
-  next.onclick = () => go(current() + 1);
+  prev.onclick = () => step(-1);
+  next.onclick = () => step(1);
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('video, input, textarea')) return;
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(current() + 1); }
-    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(current() - 1); }
+    const k = e.key, fsKey = paged();
+    if (fsKey && (k === ' ' || k === 'Enter') && e.target.closest('button, a')) return;
+    if (k === 'ArrowRight' || k === 'PageDown' || (fsKey && (k === 'ArrowDown' || k === ' '))) { e.preventDefault(); step(1); }
+    if (k === 'ArrowLeft' || k === 'PageUp' || (fsKey && k === 'ArrowUp')) { e.preventDefault(); step(-1); }
+    if (fsKey && k === 'Home') { e.preventDefault(); show(0); }
+    if (fsKey && k === 'End') { e.preventDefault(); show(pages.length - 1); }
   });
   update();
 
   /* 全螢幕：按鈕、F 鍵，或瀏覽器的 F11。不支援的瀏覽器（iPhone）只切換成簡潔畫面 */
-  const root = document.documentElement;
   const fs = document.getElementById('fs');
   const f11 = matchMedia('(display-mode: fullscreen)');
   const request = root.requestFullscreen || root.webkitRequestFullscreen;
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   let stay = 0, timer;
-  addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(() => { stay = current(); }, 200); }, { passive: true });
+  addEventListener('scroll', () => { clearTimeout(timer); if (!paged()) timer = setTimeout(() => { if (!paged()) stay = current(); }, 200); }, { passive: true });
   stay = current();
   function setMode(on) {
     fs.setAttribute('aria-label', on ? '離開全螢幕' : '全螢幕');
     fs.title = on ? '離開全螢幕' : '全螢幕（F）';
     if (root.classList.contains('fs') === on) return;
-    const keep = stay;                              /* 切換後留在同一頁 */
-    root.classList.toggle('fs', on);
-    const back = () => { stops[keep].scrollIntoView({ behavior: 'instant' }); update(); };
+    clearTimeout(timer);
+    fs.blur();                                      /* 避免空白鍵又按到這顆鈕 */
+    if (on) {
+      document.querySelectorAll('main img').forEach(i => { i.loading = 'eager'; });   /* 先載入，翻頁不閃 */
+      root.classList.add('fs');
+      show(pages.findIndex(p => p.sec === stops[stay]));
+      return;
+    }
+    const sec = page < 0 ? stops[stay] : pages[page].sec;
+    root.classList.remove('fs');
+    if (page >= 0) pages[page].sec.classList.remove('on', 'vid');
+    page = -1;
+    stay = stops.indexOf(sec);                      /* 離開後停在同一頁 */
+    const back = () => { if (!paged()) { sec.scrollIntoView({ behavior: 'instant' }); update(); } };
     back();
     [120, 400].forEach(ms => setTimeout(back, ms));
   }
+
+  /* 全螢幕翻頁手勢：左右滑、上下滑、滾輪。內容比畫面長時，先捲到底才換頁 */
+  const main = document.querySelector('main');
+  const room = d => {
+    const el = pages[page].sec, max = el.scrollHeight - el.clientHeight;
+    return max > 4 && (d > 0 ? el.scrollTop < max - 4 : el.scrollTop > 4);
+  };
+  let t0 = null, wheelAt = 0;
+  main.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    t0 = paged() && e.touches.length === 1 ? { x: t.clientX, y: t.clientY, up: room(-1), down: room(1) } : null;
+  }, { passive: true });
+  main.addEventListener('touchend', e => {
+    if (!t0 || !paged()) return;
+    const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y, s = t0;
+    t0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) step(dx < 0 ? 1 : -1);
+    else if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.3 && !(dy < 0 ? s.down : s.up)) step(dy < 0 ? 1 : -1);
+  }, { passive: true });
+  main.addEventListener('touchcancel', () => { t0 = null; });
+  main.addEventListener('wheel', e => {
+    if (!paged() || e.ctrlKey || Math.abs(e.deltaY) < 8 || room(e.deltaY)) return;
+    const quiet = e.timeStamp - wheelAt > 450;      /* 一次滾動只換一頁 */
+    if (quiet) { wheelAt = e.timeStamp; step(e.deltaY > 0 ? 1 : -1); }
+  }, { passive: true });
+
   const sync = () => {
     const el = fsEl();
     if (el && el !== root) return;                  /* 影片自己放大時不動版面 */
