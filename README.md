@@ -22,6 +22,20 @@
 - GitHub 單一檔案上限 100 MB，從網頁上傳則是 25 MB，所以較長的影片建議放 YouTube（可設為「不公開」）。
 - 直接點開電腦裡的 `index.html` 時，YouTube 可能顯示錯誤 153；放上 GitHub Pages 後就正常。
 
+## 加照片與 QR code
+
+輔具頁和最後一頁的灰色空格，在 `videos.js` 下半部的 `PHOTOS` 填圖檔路徑就會換成照片，例如：
+
+```js
+"eq-board-1": "img/eq-board-1.jpg",
+```
+
+## 3D 姿勢與情境示範
+
+- `videos/pose/` 是循環影片，`img/pose/` 是分解動作圖。離開該頁會自動停止，也會跟著「暫停動畫」鈕停下來。
+- 人物模型使用 Microsoft Rocketbox Avatar Library（© 2020 Microsoft，MIT License），制服顏色與臂章經修改；救護車與道具為自製。
+- `videos/power-cot.mp4` 是電動擔架實拍影片，畫面中所有人的頭部已用卡通頭遮蔽。
+
 ## 插圖動畫
 
 - 9 張插圖把人物拆成圖層（`img/rig/`），依關節轉動，背景不動；另有幾張只有疼痛部位會脈動，其餘是靜態圖。

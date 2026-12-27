@@ -93,6 +93,29 @@
   const root = document.documentElement;
   const go = i => stops[Math.max(0, Math.min(stops.length - 1, i))].scrollIntoView();
 
+  /* 照片與 QR code 空格：videos.js 的 PHOTOS 填了檔名就換成圖片 */
+  const photos = typeof PHOTOS === 'undefined' ? {} : PHOTOS;
+  document.querySelectorAll('[data-photo]').forEach(box => {
+    const file = photos[box.dataset.photo];
+    if (!file) return;
+    const img = document.createElement('img');
+    img.src = file; img.alt = box.textContent; img.loading = 'lazy';
+    box.replaceChildren(img); box.classList.remove('slot');
+  });
+
+  /* 3D 姿勢示範：看得到才播放，跟著「暫停動畫」一起停 */
+  const loops = [...document.querySelectorAll('video.loop')], seen = new Set();
+  const playLoops = () => loops.forEach(v => {
+    if (seen.has(v) && (!window.__art || window.__art.isRunning())) v.play().catch(() => {}); else v.pause();
+  });
+  if (loops.length) {
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); playLoops();
+    }, { threshold: .3 });
+    loops.forEach(v => io.observe(v));
+    document.getElementById('motion')?.addEventListener('click', () => setTimeout(playLoops));
+  }
+
   /* 全螢幕：一次一頁。段落下方有影片時，影片自成一頁 */
   const pages = stops.flatMap(sec => sec.querySelector(':scope > .wrap.has-video')
     ? [{ sec }, { sec, video: true }] : [{ sec }]);

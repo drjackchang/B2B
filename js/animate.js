@@ -119,5 +119,5 @@ function label() {
 }
 btn.onclick = () => { running = !running; label(); };
 label();
-window.__art = { items, draw, stop() { running = false; } };
+window.__art = { items, draw, stop() { running = false; }, isRunning: () => running };
 })();
