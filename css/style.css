@@ -27,9 +27,21 @@ a{color:inherit}
 
 /* 封面：標題疊在插圖原本的留白上 */
 .hero{position:relative;container-type:inline-size;overflow:hidden}
-.hero :is(img,canvas){width:100%}
-.hero h1{position:absolute;left:3.6%;top:9%;font-weight:900;font-size:8.7cqw;line-height:1.24;letter-spacing:.005em}
+.hero > :is(img,canvas){width:100%}
+.hero h1{position:absolute;left:3.6%;top:3.4%;font-weight:900;font-size:8.7cqw;line-height:1.24;letter-spacing:.005em}
 .hero h1 span{display:block;color:var(--green);font-size:.955em}
+
+.credit{display:flex;align-items:center;gap:1rem;padding:1.4rem 1rem 0}
+.credit img{width:76px;flex:none}
+.credit p{font-size:1.125rem;font-weight:900;line-height:1.45}
+.credit span{display:block;color:var(--green);font-weight:700}
+@media (min-width:640px){
+  .credit{position:absolute;left:3.8%;top:41.8%;padding:0;gap:1.1cqw}
+  .credit img{width:6.2cqw}
+  .credit p{font-size:1.85cqw;line-height:1.4}
+}
+.bar-title{display:flex;align-items:center;gap:.55em}
+.bar-title img{width:max(2.5rem,32px)}
 
 /* 段落 */
 .s{padding-block:clamp(3rem,7vh,5.5rem)}
