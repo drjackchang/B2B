@@ -117,6 +117,47 @@
   });
   update();
 
+  /* 全螢幕：按鈕、F 鍵，或瀏覽器的 F11。不支援的瀏覽器（iPhone）只切換成簡潔畫面 */
+  const root = document.documentElement;
+  const fs = document.getElementById('fs');
+  const f11 = matchMedia('(display-mode: fullscreen)');
+  const request = root.requestFullscreen || root.webkitRequestFullscreen;
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  let stay = 0, timer;
+  addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(() => { stay = current(); }, 200); }, { passive: true });
+  stay = current();
+  function setMode(on) {
+    fs.setAttribute('aria-label', on ? '離開全螢幕' : '全螢幕');
+    fs.title = on ? '離開全螢幕' : '全螢幕（F）';
+    if (root.classList.contains('fs') === on) return;
+    const keep = stay;                              /* 切換後留在同一頁 */
+    root.classList.toggle('fs', on);
+    const back = () => { stops[keep].scrollIntoView({ behavior: 'instant' }); update(); };
+    back();
+    [120, 400].forEach(ms => setTimeout(back, ms));
+  }
+  const sync = () => {
+    const el = fsEl();
+    if (el && el !== root) return;                  /* 影片自己放大時不動版面 */
+    setMode(!!el || f11.matches);
+  };
+  async function toggleFs() {
+    if (fsEl()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    if (!request) return setMode(!root.classList.contains('fs'));
+    try {
+      await request.call(root);
+      if (matchMedia('(pointer: coarse)').matches) await screen.orientation.lock('landscape');
+    } catch { if (!fsEl() && !f11.matches) setMode(!root.classList.contains('fs')); }
+  }
+  fs.onclick = toggleFs;
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+  f11.addEventListener('change', sync);
+  addEventListener('keydown', e => {
+    if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('video, input, textarea')) toggleFs();
+  });
+  setMode(f11.matches);
+
   /* 手機章節選單 */
   const btn = document.querySelector('.menu-btn');
   const menu = document.getElementById('chapters');

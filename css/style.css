@@ -231,3 +231,21 @@ main{padding-bottom:4rem}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.bar,.pager{display:none}.s{min-height:0;break-inside:avoid}}
 @media (min-width:640px) and (max-width:819px) and (orientation:landscape){.chapters{display:none}}
+
+/* 全螢幕：收起導覽列，最下方放標示列 */
+.i-exit,.brand{display:none}
+.fs .i-exit{display:inline}.fs .i-enter{display:none}
+html.fs{--bar:max(2.9rem,42px);scroll-padding-top:0}
+.fs .bar,.fs .skip{display:none}
+.fs main{padding-bottom:var(--bar)}
+.fs .brand{display:flex;align-items:center;gap:.7em;position:fixed;left:0;right:0;bottom:0;z-index:9;height:var(--bar);padding-left:max(1rem,env(safe-area-inset-left));background:var(--green);color:#fff;font-size:max(1.1rem,13px);font-weight:700;white-space:nowrap}
+.brand img{height:calc(var(--bar) - 8px);width:auto}
+.fs .pager :focus-visible{outline-offset:-4px}
+.brand b{font-weight:900}
+.fs .pager{top:auto;bottom:0;right:max(.5rem,env(safe-area-inset-right));z-index:11;height:var(--bar);background:none}
+@media (max-width:639px){.brand span{display:none}}
+@media (min-width:640px) and (orientation:landscape){
+  html.fs{--bar:max(2.9rem,34px)}
+  .fs .brand{padding-left:2rem;font-size:max(1.1rem,11px)}
+  .bar{padding-right:max(17rem,226px)}
+}
